@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  username      String         @unique
+  email         String         @unique
+  password      String
+  avatar        String?
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  roles         UserRole[]
+  apiKeys       ApiKey[]
+  conversations Conversation[]
+  messages      Message[]
+  usageLogs     UsageLog[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  resource    String
+  action      String
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Model {
+  id           String       @id @default(uuid())
+  name         String
+  provider     String
+  endpoint     String
+  apiKey       String
+  config       String?
+  pricing      String?
+  capabilities String?
+  status       String       @default("ACTIVE")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  conversations Conversation[]
+  messages      Message[]
+
+  @@unique([name, provider])
+  @@map("models")
+}
+
+model ApiKey {
+  id          String      @id @default(uuid())
+  name        String
+  key         String      @unique
+  permissions String?
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  status      String      @default("ACTIVE")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usageLogs   UsageLog[]
+
+  @@map("api_keys")
+}
+
+model Conversation {
+  id        String    @id @default(uuid())
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  userId    String
+  modelId   String?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model     Model?    @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  messages  Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  role           String
+  content        String
+  tokens         Int?
+  createdAt      DateTime @default(now())
+  conversationId String
+  userId         String
+  modelId        String?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model          Model?      @relation(fields: [modelId], references: [id], onDelete: SetNull)
+
+  @@map("messages")
+}
+
+model UsageLog {
+  id        String   @id @default(uuid())
+  action    String
+  model     String?
+  tokens    Int?
+  cost      Float?
+  metadata  String?
+  createdAt DateTime @default(now())
+  userId    String?
+  apiKeyId  String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  apiKey    ApiKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@map("usage_logs")
+}
+
+model SystemConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_configs")
+}
