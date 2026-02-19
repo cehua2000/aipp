@@ -21,10 +21,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       where: { status: 'ACTIVE' },
       orderBy: { createdAt: 'desc' },
     });
-
     return res.status(200).json(models);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get models error:', error);
-    return res.status(500).json({ message: '服务器错误' });
+    return res.status(500).json({ message: '服务器错误', error: error.message });
+  } finally {
+    await prisma.$disconnect();
   }
 }

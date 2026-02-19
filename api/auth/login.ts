@@ -27,13 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const user = await prisma.user.findUnique({
       where: { username },
-      include: {
-        roles: {
-          include: {
-            permissions: true,
-          },
-        },
-      },
+      include: { roles: true },
     });
 
     if (!user) {
@@ -46,8 +40,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const token = jwt.sign(
-      { sub: user.id, username: user.username, roles: user.roles.map(r => r.name) },
-      process.env.JWT_SECRET || 'your-secret-key',
+      { sub: user.id, username: user.username, roles: user.roles.map((r: any) => r.name) },
+      process.env.JWT_SECRET || 'ai-platform-secret-key',
       { expiresIn: '7d' }
     );
 
@@ -58,11 +52,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         username: user.username,
         email: user.email,
         avatar: user.avatar,
-        roles: user.roles.map(r => r.name),
+        roles: user.roles.map((r: any) => r.name),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login error:', error);
-    return res.status(500).json({ message: '服务器错误' });
+    return res.status(500).json({ message: '服务器错误', error: error.message });
+  } finally {
+    await prisma.$disconnect();
   }
 }

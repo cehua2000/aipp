@@ -25,9 +25,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{ username }, { email }],
-      },
+      where: { OR: [{ username }, { email }] },
     });
 
     if (existingUser) {
@@ -36,33 +34,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const userRole = await prisma.role.findUnique({
-      where: { name: 'user' },
-    });
+    const userRole = await prisma.role.findUnique({ where: { name: 'user' } });
 
     const user = await prisma.user.create({
       data: {
         username,
         email,
         password: hashedPassword,
-        roles: userRole
-          ? {
-              connect: [{ id: userRole.id }],
-            }
-          : undefined,
+        roles: userRole ? { connect: [{ id: userRole.id }] } : undefined,
       },
     });
 
     return res.status(201).json({
       message: '注册成功',
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-      },
+      user: { id: user.id, username: user.username, email: user.email },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Register error:', error);
-    return res.status(500).json({ message: '服务器错误' });
+    return res.status(500).json({ message: '服务器错误', error: error.message });
+  } finally {
+    await prisma.$disconnect();
   }
 }
