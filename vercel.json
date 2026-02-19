@@ -1,12 +1,4 @@
 {
-  "buildCommand": "prisma generate && cd frontend && npm install && npm run build",
-  "outputDirectory": "frontend/dist",
-  "installCommand": "npm install",
-  "rewrites": [
-    { "source": "/api/init", "destination": "/api/init" },
-    { "source": "/api/auth/login", "destination": "/api/auth/login" },
-    { "source": "/api/auth/register", "destination": "/api/auth/register" },
-    { "source": "/api/models/active", "destination": "/api/models/active" },
-    { "source": "/(.*)", "destination": "/frontend/index.html" }
-  ]
+  "version": 2,
+  "public": true
 }
