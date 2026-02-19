@@ -1,5 +1,4 @@
 {
-  "version": 2,
   "buildCommand": "prisma generate && cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
   "installCommand": "npm install",
@@ -9,10 +8,5 @@
     { "source": "/api/auth/register", "destination": "/api/auth/register" },
     { "source": "/api/models/active", "destination": "/api/models/active" },
     { "source": "/(.*)", "destination": "/frontend/index.html" }
-  ],
-  "functions": {
-    "api/**/*.ts": {
-      "runtime": "@vercel/node@3"
-    }
-  }
+  ]
 }
